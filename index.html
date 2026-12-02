@@ -1087,6 +1087,7 @@ svg.leaflet-zoom-animated{will-change:transform}
   .pc-pop>.pc-tag-e{left:calc(17 * var(--u))}
 }
 .cv-tout #concept,.cv-tout #deroule,.cv-tout #infos,.cv-tout .gal{content-visibility:visible}
+@media (max-width:860px){#deroule h2{position:relative;top:auto}}
 </style>
 </head>
 <body>
@@ -2670,10 +2671,14 @@ svg.leaflet-zoom-animated{will-change:transform}
     items.forEach(it => {
       const rs = it.k.getClientRects();
       if (!rs.length) return;                                    // vue masquée (inscription, documents…)
-      const r = rs[rs.length - 1], b = it.host.getBoundingClientRect();
       const fs = parseFloat(getComputedStyle(it.k).fontSize) || 40;
-      const w = r.width + fs * .12, h = fs * .32, ep = Math.max(3, fs * .105);
-      const x = r.left - b.left - it.host.clientLeft - fs * .06, y = r.bottom - b.top - it.host.clientTop - fs * .23;
+      // Position du mot dans le titre : mesurée par la mise en page (offset), qui ne dépend ni du titre
+      // « collant » du déroulé ni des animations ; Safari sur iPhone décalait la mesure par rectangles.
+      let gx, gy, gw;
+      if (it.k.offsetParent === it.host && rs.length === 1) { gx = it.k.offsetLeft; gy = it.k.offsetTop + it.k.offsetHeight; gw = it.k.offsetWidth; }
+      else { const r = rs[rs.length - 1], b = it.host.getBoundingClientRect(); gx = r.left - b.left - it.host.clientLeft; gy = r.bottom - b.top - it.host.clientTop; gw = r.width; }
+      const w = gw + fs * .12, h = fs * .32, ep = Math.max(3, fs * .105);
+      const x = gx - fs * .06, y = gy - fs * .23;
       const geo = [x, y, w, h, ep].map(f).join(' ');
       if (geo === it.geo && it.svg && it.svg.isConnected) return;
       it.geo = geo;
