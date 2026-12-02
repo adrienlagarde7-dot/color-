@@ -989,12 +989,12 @@ svg.leaflet-zoom-animated{will-change:transform}
 .leaflet-bar a.leaflet-disabled{cursor:default}
 .leaflet-control-attribution a{text-decoration:none}
 .leaflet-control-attribution a:hover,.leaflet-control-attribution a:focus{text-decoration:underline}
-/* ===== Mots-clés soulignés à la main : le trait se dessine quand la souris passe sur le mot, et s’efface quand elle le quitte ===== */
+/* ===== Mots-clés soulignés à la main : le trait se dessine quand le titre arrive à l’écran ===== */
 .u-key{white-space:nowrap}
 .u-host{position:relative;isolation:isolate}
 .u-svg{position:absolute;left:0;top:0;z-index:-1;overflow:visible;pointer-events:none}
-.u-svg path{fill:none;stroke:var(--uc,var(--mc-2));stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 2;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset .45s cubic-bezier(.4,0,.2,1),opacity 0s linear .45s}
-.u-on .u-svg path{stroke-dashoffset:0;opacity:1;transition:stroke-dashoffset .8s cubic-bezier(.65,.05,.25,1),opacity 0s}
+.u-svg path{fill:none;stroke:var(--uc,var(--mc-2));stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 2;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset 1.05s cubic-bezier(.65,.05,.25,1) .3s,opacity 0s linear .3s}
+.u-on .u-svg path{stroke-dashoffset:0;opacity:1}
 
 /* ===== Déroulé : coup de surligneur sur l’étape survolée par la souris (touchée sur écran tactile) ===== */
 :root{--hl:rgba(255,204,38,.72);--brush:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 60' preserveAspectRatio='none'%3E%3Cpath d='M7 19C48 10 112 7 176 9s96 2 118-2c-3 5-1 9 2 12-4 6 1 12-2 18 2 6-3 10 0 15-46 6-104 9-170 9S30 58 6 54c2-6-4-10 1-15-5-6 2-12-2-17 3-1 2-2 2-3Z'/%3E%3C/svg%3E")}
@@ -2648,10 +2648,9 @@ svg.leaflet-zoom-animated{will-change:transform}
 })();
 </script>
 <script id="soulignes-js">
-/* Mots-clés soulignés à la main (.u-key, couleur data-u = 1 à 5 de la palette) : le trait se dessine
-   quand la souris passe sur le mot et s’efface quand elle le quitte ; sur écran tactile, un toucher
-   sur le mot le dessine ou l’efface. Le trait est placé par mesure, ce qui évite de positionner un
-   élément à l’intérieur du texte en dégradé (.mc).
+/* Mots-clés soulignés à la main (.u-key, couleur data-u = 1 à 5 de la palette) : le trait est tracé
+   sous les mots quand le titre arrive à l’écran, une seule fois. Il est placé par mesure, ce qui
+   évite de positionner un élément à l’intérieur du texte en dégradé (.mc).
    Déroulé : l’étape survolée reçoit un coup de surligneur (CSS :hover), ou l’étape touchée sur écran tactile. */
 (() => {
   const NS = 'http://www.w3.org/2000/svg';
@@ -2695,12 +2694,10 @@ svg.leaflet-zoom-animated{will-change:transform}
   addEventListener('load', bientot);
   if (document.fonts) { if (document.fonts.ready) document.fonts.ready.then(bientot); if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', bientot); }
   if ('ResizeObserver' in window) { const ro = new ResizeObserver(bientot); items.forEach(it => ro.observe(it.host)); }
-  const survol = matchMedia('(hover: hover)');                    // souris ou pavé tactile (pas les téléphones)
-  items.forEach(it => {
-    it.k.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch' && survol.matches) it.host.classList.add('u-on'); });
-    it.k.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch' && survol.matches) it.host.classList.remove('u-on'); });
-    it.k.addEventListener('pointerup', e => { if (e.pointerType === 'touch') it.host.classList.toggle('u-on'); });
-  });
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('u-on'); o.unobserve(e.target); } }), { rootMargin: '0px 0px -20% 0px', threshold: .4 });
+    items.forEach(it => io.observe(it.host));
+  } else items.forEach(it => it.host.classList.add('u-on'));
 
   const rows = [...document.querySelectorAll('#deroule .row')];
   rows.forEach(r => r.addEventListener('pointerup', e => {
