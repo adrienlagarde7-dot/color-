@@ -938,6 +938,154 @@ html.cc-on body{padding-bottom:var(--cc-h,0px)}
 @media(prefers-reduced-motion:reduce){.cc-in{animation:none}.cc-sw i,.cc-sw i::after,.cc-toast{transition:none}}
 @media print{.cc,.cc-panel,.cc-toast{display:none!important}html.cc-on body{padding-bottom:0!important}}
 </style>
+<style id="parcours-et-soulignes">
+/* Leaflet 1.9.4 (BSD-2-Clause, © Volodymyr Agafonkin) : règles utiles à la carte du parcours */
+.leaflet-pane,.leaflet-tile,.leaflet-marker-icon,.leaflet-marker-shadow,.leaflet-tile-container,.leaflet-pane>svg,.leaflet-pane>canvas,.leaflet-zoom-box,.leaflet-image-layer,.leaflet-layer{position:absolute;left:0;top:0}
+.leaflet-container{overflow:hidden;-webkit-tap-highlight-color:transparent}
+.leaflet-tile,.leaflet-marker-icon,.leaflet-marker-shadow{-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+.leaflet-tile::selection{background:transparent}
+.leaflet-safari .leaflet-tile{image-rendering:-webkit-optimize-contrast}
+.leaflet-safari .leaflet-tile-container{width:1600px;height:1600px;-webkit-transform-origin:0 0}
+.leaflet-marker-icon,.leaflet-marker-shadow{display:block}
+.leaflet-container .leaflet-overlay-pane svg{max-width:none!important;max-height:none!important}
+.leaflet-container .leaflet-marker-pane img,.leaflet-container .leaflet-tile-pane img,.leaflet-container .leaflet-tile{max-width:none!important;max-height:none!important;width:auto;padding:0}
+.leaflet-container img.leaflet-tile{mix-blend-mode:plus-lighter}
+.leaflet-container.leaflet-touch-zoom{touch-action:pan-x pan-y}
+.leaflet-container.leaflet-touch-drag{touch-action:none;touch-action:pinch-zoom}
+.leaflet-container.leaflet-touch-drag.leaflet-touch-zoom{touch-action:none}
+.leaflet-tile{visibility:hidden}
+.leaflet-tile-loaded{visibility:inherit}
+.leaflet-zoom-box{width:0;height:0;box-sizing:border-box;z-index:800;border:2px dotted #38f;background:rgba(255,255,255,.5)}
+.leaflet-overlay-pane svg{-moz-user-select:none}
+.leaflet-pane{z-index:400}
+.leaflet-tile-pane{z-index:200}
+.leaflet-overlay-pane{z-index:400}
+.leaflet-shadow-pane{z-index:500}
+.leaflet-marker-pane{z-index:600}
+.leaflet-tooltip-pane{z-index:650}
+.leaflet-popup-pane{z-index:700}
+.leaflet-map-pane canvas{z-index:100}
+.leaflet-map-pane svg{z-index:200}
+.leaflet-control{position:relative;z-index:800;pointer-events:auto;float:left;clear:both;cursor:auto}
+.leaflet-top,.leaflet-bottom{position:absolute;z-index:1000;pointer-events:none}
+.leaflet-top{top:0}.leaflet-right{right:0}.leaflet-bottom{bottom:0}.leaflet-left{left:0}
+.leaflet-right .leaflet-control{float:right}
+.leaflet-top .leaflet-control{margin-top:10px}
+.leaflet-bottom .leaflet-control{margin-bottom:10px}
+.leaflet-left .leaflet-control{margin-left:10px}
+.leaflet-right .leaflet-control{margin-right:10px}
+.leaflet-zoom-animated{transform-origin:0 0}
+svg.leaflet-zoom-animated{will-change:transform}
+.leaflet-zoom-anim .leaflet-zoom-animated{transition:transform .25s cubic-bezier(0,0,.25,1)}
+.leaflet-zoom-anim .leaflet-tile,.leaflet-pan-anim .leaflet-tile{transition:none}
+.leaflet-zoom-anim .leaflet-zoom-hide{visibility:hidden}
+.leaflet-interactive{cursor:pointer}
+.leaflet-grab{cursor:grab}
+.leaflet-crosshair,.leaflet-crosshair .leaflet-interactive{cursor:crosshair}
+.leaflet-dragging .leaflet-grab,.leaflet-dragging .leaflet-grab .leaflet-interactive,.leaflet-dragging .leaflet-marker-draggable{cursor:grabbing}
+.leaflet-marker-icon,.leaflet-marker-shadow,.leaflet-image-layer,.leaflet-pane>svg path,.leaflet-tile-container{pointer-events:none}
+.leaflet-marker-icon.leaflet-interactive,.leaflet-image-layer.leaflet-interactive,.leaflet-pane>svg path.leaflet-interactive{pointer-events:auto}
+.leaflet-bar a{display:block;text-align:center;text-decoration:none}
+.leaflet-bar a.leaflet-disabled{cursor:default}
+.leaflet-control-attribution a{text-decoration:none}
+.leaflet-control-attribution a:hover,.leaflet-control-attribution a:focus{text-decoration:underline}
+/* ===== Mots-clés soulignés à la main : le trait se dessine quand le titre arrive à l’écran ===== */
+.u-key{white-space:nowrap}
+.u-host{position:relative;isolation:isolate}
+.u-svg{position:absolute;left:0;top:0;z-index:-1;overflow:visible;pointer-events:none}
+.u-svg path{fill:none;stroke:var(--uc,var(--mc-2));stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 2;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset 1.05s cubic-bezier(.65,.05,.25,1) .3s,opacity 0s linear .3s}
+.u-on .u-svg path{stroke-dashoffset:0;opacity:1}
+
+/* ===== Déroulé : coup de surligneur sur l’étape qui passe au centre de l’écran ===== */
+:root{--hl:rgba(255,204,38,.72);--brush:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 60' preserveAspectRatio='none'%3E%3Cpath d='M7 19C48 10 112 7 176 9s96 2 118-2c-3 5-1 9 2 12-4 6 1 12-2 18 2 6-3 10 0 15-46 6-104 9-170 9S30 58 6 54c2-6-4-10 1-15-5-6 2-12-2-17 3-1 2-2 2-3Z'/%3E%3C/svg%3E")}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--hl:rgba(255,210,94,.5)}}
+:root[data-theme="dark"]{--hl:rgba(255,210,94,.5)}
+.mk{position:relative;display:inline-block;z-index:0}
+.mk::before{content:"";position:absolute;z-index:-1;left:-.16em;right:-.2em;top:.1em;bottom:-.05em;background:var(--hl);-webkit-mask:var(--brush) 0 0/100% 100% no-repeat;mask:var(--brush) 0 0/100% 100% no-repeat;clip-path:inset(0 100% 0 0);transition:clip-path .65s cubic-bezier(.65,.05,.25,1)}
+.row.is-on .mk::before{clip-path:inset(0 0 0 0)}
+#deroule .row>.mut:first-child{transition:color .35s ease}
+#deroule .row.is-on>.mut:first-child{color:var(--fg)}
+
+/* ===== Parcours : aperçu dessiné sur place, puis carte détaillée (Leaflet + OpenStreetMap) avec accord ===== */
+.pc-tete{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:calc(14 * var(--u)) calc(48 * var(--u))}
+.pc-lede{max-width:24em;font-size:calc(16 * var(--u));line-height:1.65;padding-bottom:calc(6 * var(--u))}
+.pc{--pc-fond:#f2f2f5;--pc-point:rgba(20,20,40,.11);margin-top:clamp(calc(34 * var(--u)),5vw,calc(60 * var(--u)))}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pc{--pc-fond:#111117;--pc-point:rgba(255,255,255,.08)}}
+:root[data-theme="dark"] .pc{--pc-fond:#111117;--pc-point:rgba(255,255,255,.08)}
+.pc [hidden]{display:none!important}
+.pc-cadre{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:16/10;min-height:calc(320 * var(--u));max-height:calc(100vh - calc(130 * var(--u)));border:1px solid var(--line);border-radius:calc(24 * var(--u));background:radial-gradient(circle at calc(1 * var(--u)) calc(1 * var(--u)),var(--pc-point) calc(1.2 * var(--u)),transparent calc(1.7 * var(--u))) 0 0/calc(22 * var(--u)) calc(22 * var(--u)),var(--pc-fond);box-shadow:0 calc(18 * var(--u)) calc(52 * var(--u)) rgba(20,20,40,.09)}
+@media (max-width:640px){.pc-cadre{aspect-ratio:4/5;border-radius:calc(20 * var(--u))}}
+.pc-apercu,.pc-pins,.pc-map{position:absolute;inset:0;width:100%;height:100%}
+.pc-apercu{display:block;overflow:visible}
+.pc-pins{pointer-events:none}
+.pc-map{z-index:1}
+.pc-fantome{fill:none;stroke:var(--fg);stroke-opacity:.26;stroke-width:calc(2.6 * var(--u));stroke-dasharray:.1 calc(6.5 * var(--u));stroke-linecap:round;stroke-linejoin:round}
+.pc-gaine{fill:none;stroke:var(--bg);stroke-opacity:.92;stroke-width:calc(10 * var(--u));stroke-linecap:round;stroke-linejoin:round}
+.pc-trait{fill:none;stroke-width:calc(5.5 * var(--u));stroke-linecap:round;stroke-linejoin:round}
+.pc-trait.pc-c1{stroke:var(--mc-1)}.pc-trait.pc-c2{stroke:var(--mc-2)}.pc-trait.pc-c3{stroke:var(--mc-3)}.pc-trait.pc-c4{stroke:var(--mc-4)}.pc-trait.pc-c5{stroke:var(--mc-5)}
+.pc-cur{fill:var(--bg);fill-opacity:1;stroke:var(--fg);stroke-opacity:1;stroke-width:calc(3 * var(--u));opacity:0;transition:opacity .2s}
+.pc-cur.on,.pc-anime .pc-cur{opacity:1}
+.pc-pin{position:absolute;width:0!important;height:0!important}
+.pc-pop{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;transition:opacity .3s ease,transform .45s cubic-bezier(.3,1.5,.5,1)}
+.pc-pop>*{position:absolute;left:0;top:0}
+.pc-off .pc-pop{opacity:0;transform:scale(.3)}
+.pc-b{display:grid;place-items:center;border-radius:50%;transform:translate(-50%,-50%);font:800 calc(11 * var(--u))/1 'Manrope','Helvetica Neue',Arial,sans-serif;letter-spacing:0;font-style:normal}
+.pc-km{width:calc(22 * var(--u));height:calc(22 * var(--u));background:var(--bg);color:var(--fg);border:calc(2 * var(--u)) solid var(--fg);box-shadow:0 calc(2 * var(--u)) calc(6 * var(--u)) rgba(0,0,0,.18)}
+.pc-pt{width:calc(28 * var(--u));height:calc(28 * var(--u));background:var(--fg);color:var(--bg);font-size:calc(12.5 * var(--u));border:calc(2.5 * var(--u)) solid var(--bg);box-shadow:0 calc(3 * var(--u)) calc(10 * var(--u)) rgba(0,0,0,.25)}
+.pc-fl{width:calc(13 * var(--u));height:calc(13 * var(--u));border-radius:0;transform:translate(-50%,-50%) rotate(var(--a,0deg))}
+.pc-fl svg{display:block;width:100%;height:100%;overflow:visible}
+.pc-fl path{fill:var(--bg);stroke:var(--fg);stroke-width:1.1;stroke-linejoin:round}
+.pc-pop>.pc-tag{position:absolute;white-space:nowrap;padding:calc(5 * var(--u)) calc(10 * var(--u));border:1px solid var(--line);border-radius:calc(999 * var(--u));background:var(--bg);color:var(--fg);font:800 calc(12 * var(--u))/1.2 'Manrope','Helvetica Neue',Arial,sans-serif;letter-spacing:-.01em;box-shadow:0 calc(4 * var(--u)) calc(14 * var(--u)) rgba(0,0,0,.16)}
+.pc-pop>.pc-tag-e{left:calc(20 * var(--u));top:0;transform:translateY(-50%)}
+.pc-pop>.pc-tag-w{left:auto;right:calc(20 * var(--u));top:0;transform:translateY(-50%)}
+.pc-pop>.pc-tag-n{left:0;top:auto;bottom:calc(20 * var(--u));transform:translateX(-50%)}
+.pc-pop>.pc-tag-s{left:0;top:calc(20 * var(--u));transform:translateX(-50%)}
+.pc-zone{position:relative}
+.pc-accord{position:absolute;z-index:2;left:50%;bottom:calc(16 * var(--u));transform:translateX(-50%);width:min(calc(100% - calc(32 * var(--u))),calc(470 * var(--u)));padding:calc(18 * var(--u)) calc(20 * var(--u));border:1px solid var(--line);border-radius:calc(18 * var(--u));background:var(--bg);background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(calc(10 * var(--u)));backdrop-filter:blur(calc(10 * var(--u)));box-shadow:0 calc(14 * var(--u)) calc(40 * var(--u)) rgba(10,10,30,.16);text-align:center}
+.pc-accord-t{font-weight:800;font-size:calc(16 * var(--u));line-height:1.3;letter-spacing:-.02em}
+.pc-accord-p{margin:calc(6 * var(--u)) 0 calc(14 * var(--u));font-size:calc(12.5 * var(--u));line-height:1.55;color:var(--mut)}
+.pc-accord .pill,.pc-actions .pill{min-height:calc(44 * var(--u));padding:calc(10 * var(--u)) calc(20 * var(--u))}
+.pc-msg{position:absolute;z-index:1100;left:calc(12 * var(--u));top:calc(12 * var(--u));max-width:calc(100% - calc(84 * var(--u)));padding:calc(8 * var(--u)) calc(12 * var(--u));border:1px solid var(--line);border-radius:calc(12 * var(--u));background:var(--bg);color:var(--fg);font-size:calc(12.5 * var(--u));font-weight:600;line-height:1.45;box-shadow:0 calc(6 * var(--u)) calc(18 * var(--u)) rgba(10,10,30,.12)}
+.pc-msg .lnk{margin-left:calc(4 * var(--u))}
+.pc-indice{position:absolute;inset:0;z-index:1050;display:grid;place-items:center;padding:calc(20 * var(--u));background:rgba(8,8,16,.45);color:#fff;font-weight:700;font-size:calc(15 * var(--u));text-align:center;opacity:0;pointer-events:none;transition:opacity .3s}
+.pc-indice.on{opacity:1}
+.pc-bas{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:calc(16 * var(--u)) calc(28 * var(--u));margin-top:calc(18 * var(--u))}
+.pc-leg{display:flex;flex-wrap:wrap;gap:calc(10 * var(--u)) calc(22 * var(--u));margin:0;padding:0;list-style:none;color:var(--mut);font-size:calc(13 * var(--u));font-weight:600;line-height:1.4}
+.pc-leg li{display:flex;align-items:center;gap:calc(8 * var(--u))}
+.pc-leg .pc-b{flex:none;transform:none;box-shadow:none}
+.pc-leg .pc-pt{width:calc(22 * var(--u));height:calc(22 * var(--u));border-width:0;font-size:calc(10.5 * var(--u))}
+.pc-leg .pc-km{width:calc(20 * var(--u));height:calc(20 * var(--u));font-size:calc(10 * var(--u))}
+.pc-sw{display:inline-flex;flex:none;height:calc(8 * var(--u));border-radius:calc(99 * var(--u));overflow:hidden}
+.pc-sw i{width:calc(13 * var(--u))}
+.pc-sw i:nth-child(1){background:var(--mc-1)}.pc-sw i:nth-child(2){background:var(--mc-2)}.pc-sw i:nth-child(3){background:var(--mc-3)}.pc-sw i:nth-child(4){background:var(--mc-4)}.pc-sw i:nth-child(5){background:var(--mc-5)}
+.pc-actions{display:flex;flex-wrap:wrap;align-items:center;gap:calc(10 * var(--u))}
+.pc-dist{margin-right:calc(6 * var(--u));color:var(--fg);font-size:calc(15 * var(--u));font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.pc-aide{margin-top:calc(12 * var(--u));font-size:calc(12.5 * var(--u));line-height:1.55}
+.pc-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+/* Leaflet aux couleurs du site */
+.pc .leaflet-container{background:transparent;color:var(--fg);font:600 calc(12 * var(--u))/1.4 'Manrope','Helvetica Neue',Arial,sans-serif}
+.pc .leaflet-container:focus-visible{outline:calc(2 * var(--u)) solid var(--fg);outline-offset:calc(-3 * var(--u))}
+.pc .leaflet-bar{overflow:hidden;border:1px solid var(--line);border-radius:calc(14 * var(--u));box-shadow:0 calc(6 * var(--u)) calc(18 * var(--u)) rgba(10,10,30,.16)}
+.pc .leaflet-bar a{width:calc(38 * var(--u));height:calc(38 * var(--u));background:var(--bg);color:var(--fg);font:700 calc(20 * var(--u))/calc(38 * var(--u)) 'Manrope','Helvetica Neue',Arial,sans-serif}
+.pc .leaflet-bar a+a{border-top:1px solid var(--line)}
+.pc .leaflet-bar a:hover,.pc .leaflet-bar a:focus-visible{background:color-mix(in srgb,var(--fg) 8%,var(--bg))}
+.pc .leaflet-bar a.leaflet-disabled{color:var(--mut);opacity:.45}
+.pc .leaflet-control-attribution{margin:0;padding:calc(2 * var(--u)) calc(8 * var(--u));border-top-left-radius:calc(10 * var(--u));background:var(--bg);background:color-mix(in srgb,var(--bg) 82%,transparent);color:var(--mut);font-size:calc(10.5 * var(--u));line-height:1.5}
+.pc .leaflet-control-attribution a{color:var(--fg)}
+.pc-tuiles{filter:grayscale(.9) contrast(.92) brightness(1.04)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pc-tuiles{filter:invert(1) hue-rotate(180deg) grayscale(.75) brightness(.86) contrast(.9)}}
+:root[data-theme="dark"] .pc-tuiles{filter:invert(1) hue-rotate(180deg) grayscale(.75) brightness(.86) contrast(.9)}
+.pc-map:not(.pc-anime) .pc-cur{display:none}
+@media (max-width:640px){
+  .pc-accord{position:static;transform:none;width:auto;margin-top:calc(12 * var(--u));padding:calc(16 * var(--u));background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;text-align:left}
+  .pc-accord-p{font-size:calc(12.5 * var(--u));margin-bottom:calc(12 * var(--u))}
+  .pc-bas{align-items:flex-start}
+  .pc-pin .pc-km{width:calc(19 * var(--u));height:calc(19 * var(--u));font-size:calc(10 * var(--u))}
+  .pc-pin .pc-pt{width:calc(25 * var(--u));height:calc(25 * var(--u));font-size:calc(11.5 * var(--u))}
+  .pc-pop>.pc-tag{padding:calc(4 * var(--u)) calc(8 * var(--u));font-size:calc(11 * var(--u))}
+  .pc-pop>.pc-tag-e{left:calc(17 * var(--u))}
+}
+</style>
 </head>
 <body>
 <a class="skip" href="#concept">Aller au contenu</a>
@@ -945,7 +1093,7 @@ html.cc-on body{padding-bottom:var(--cc-h,0px)}
 <div class="cc-in">
 <div class="cc-txt">
 <h2 id="cc-h" class="cc-h">Cookies et vie privée</h2>
-<p>Ce site n’utilise ni publicité ni mesure d’audience. Avec ton accord, il charge sa police depuis Google Fonts, qui reçoit alors ton adresse IP. Si tu refuses, seule la police change. Tu peux changer d’avis à tout moment via « Gestion des cookies », en bas de page. <a class="ul" href="#cookies">En savoir plus</a></p>
+<p>Ce site n’utilise ni publicité ni mesure d’audience. Avec ton accord, il charge sa police (Google Fonts) et la carte du parcours (OpenStreetMap, Cloudflare), qui reçoivent alors ton adresse IP. Tu peux changer d’avis à tout moment via « Gestion des cookies », en bas de page. <a class="ul" href="#cookies">En savoir plus</a></p>
 </div>
 <div class="cc-acts">
 <button class="pill" type="button" data-cc="refuser">Tout refuser</button>
@@ -965,6 +1113,10 @@ html.cc-on body{padding-bottom:var(--cc-h,0px)}
 <div class="cc-cat">
 <div class="cc-cat-h"><h3><label for="cc-polices">Polices Google Fonts</label></h3><span class="cc-sw"><input type="checkbox" role="switch" id="cc-polices" data-cat="polices" aria-describedby="cc-d-polices"><i aria-hidden="true"></i></span></div>
 <p id="cc-d-polices">Affiche le site avec sa police Manrope, chargée depuis les serveurs de Google. Google reçoit alors ton adresse IP et des informations techniques sur ton navigateur. Si tu refuses, le site s’affiche avec une police standard de ton appareil.</p>
+</div>
+<div class="cc-cat">
+<div class="cc-cat-h"><h3><label for="cc-carte">Carte interactive du parcours</label></h3><span class="cc-sw"><input type="checkbox" role="switch" id="cc-carte" data-cat="carte" aria-describedby="cc-d-carte"><i aria-hidden="true"></i></span></div>
+<p id="cc-d-carte">Affiche le tracé sur une carte détaillée de Millau. Le fond de carte vient des serveurs d’OpenStreetMap et la bibliothèque de carte Leaflet de cdnjs, un service de Cloudflare : ils reçoivent alors ton adresse IP et des informations techniques sur ton navigateur. Si tu refuses, un aperçu simplifié du tracé reste affiché.</p>
 </div>
 <p class="cc-more"><a class="ul" href="#cookies">Lire la politique de confidentialité (section cookies)</a></p>
 <div class="cc-acts">
@@ -1019,28 +1171,65 @@ html.cc-on body{padding-bottom:var(--cc-h,0px)}
 </div>
 
 <section id="deroule"><div class="w two">
-<h2><span class="mc">Le déroulé de la journée</span></h2>
+<h2><span class="mc">Le déroulé <span class="u-key" data-u="2">de la journée</span></span></h2>
 <div>
-<div class="row"><span class="mut">1</span><span class="d">Accueil</span><p class="mut">Retrait des dossards et installation sur le site.</p></div>
-<div class="row"><span class="mut">2</span><span class="d">Échauffement</span><p class="mut">Un temps collectif pour lancer la journée.</p></div>
-<div class="row"><span class="mut">3</span><span class="d">Départ</span><p class="mut">En vagues successives, chacun à son rythme.</p></div>
-<div class="row"><span class="mut">4</span><span class="d">Zones de couleur</span><p class="mut">Sur le parcours, la poudre colorée transforme chaque passage.</p></div>
-<div class="row"><span class="mut">5</span><span class="d">Arrivée</span><p class="mut">Au pied du Beffroi, pour célébrer ensemble.</p></div>
+<div class="row"><span class="mut">1</span><span class="d"><span class="mk">Accueil</span></span><p class="mut">Retrait des dossards et installation sur le site.</p></div>
+<div class="row"><span class="mut">2</span><span class="d"><span class="mk">Échauffement</span></span><p class="mut">Un temps collectif pour lancer la journée.</p></div>
+<div class="row"><span class="mut">3</span><span class="d"><span class="mk">Départ</span></span><p class="mut">En vagues successives, chacun à son rythme.</p></div>
+<div class="row"><span class="mut">4</span><span class="d"><span class="mk">Zones de couleur</span></span><p class="mut">Sur le parcours, la poudre colorée transforme chaque passage.</p></div>
+<div class="row"><span class="mut">5</span><span class="d"><span class="mk">Arrivée</span></span><p class="mut">Au pied du Beffroi, pour célébrer ensemble.</p></div>
 </div></div></section>
 
 <section id="cause" class="cause"><div class="w two">
-<h2>Une course qui porte une cause</h2>
+<h2>Une course qui porte <span class="u-key" data-u="4">une cause</span></h2>
 <div><p>La Fondation Arthritis rejoint la course pour défendre sa cause, aux côtés de tous les participants.</p></div>
 </div></section>
 
 <section id="infos"><div class="w">
-<h2>Infos pratiques</h2>
+<h2>Infos <span class="u-key" data-u="5">pratiques</span></h2>
 <div class="info">
 <div><b>Date</b><p class="mut">Samedi 17 avril 2027</p></div>
-<div><b>Lieu</b><p class="mut">Millau, arrivée au pied du Beffroi</p></div>
+<div><b>Lieu</b><p class="mut">Millau, arrivée au pied du Beffroi. <a class="ul" href="#parcours">Voir le parcours</a></p></div>
 <div><b>Inscriptions</b><p class="mut">Ouvertes : <a class="ul" href="#inscription">prends ta place</a></p></div>
 <div><b>Tenue</b><p class="mut">Blanc recommandé, pour révéler les couleurs</p></div>
 </div></div></section>
+
+<section id="parcours"><div class="w">
+<div class="pc-tete">
+<h2>Le <span class="u-key" data-u="3">parcours</span></h2>
+<p class="mut pc-lede">Le tracé sillonne le centre de Millau, du départ jusqu’au pied du Beffroi.</p>
+</div>
+<figure class="pc">
+<div class="pc-zone">
+<div class="pc-cadre" id="pc-cadre">
+<svg class="pc-apercu" id="pc-apercu" aria-hidden="true" focusable="false"></svg>
+<div class="pc-pins" id="pc-pins" aria-hidden="true"></div>
+<div class="pc-indice" id="pc-indice" aria-hidden="true"><span></span></div>
+<p class="pc-msg" id="pc-msg" role="status" hidden></p>
+</div>
+<div class="pc-accord" id="pc-accord">
+<p class="pc-accord-t">Voir le tracé rue par rue</p>
+<p class="pc-accord-p">La carte détaillée utilise le fond de carte OpenStreetMap et la bibliothèque Leaflet (cdnjs, un service de Cloudflare), qui recevront ton adresse IP. <a class="ul" href="#cookies">En savoir plus</a></p>
+<button class="pill" type="button" id="pc-charger">Afficher la carte détaillée</button>
+</div>
+</div>
+<figcaption class="pc-bas">
+<span class="pc-sr">Carte du parcours de la Color Run : environ 5,1 km dans le centre de Millau, avec un repère à chaque kilomètre, du départ jusqu’à l’arrivée au pied du Beffroi.</span>
+<ul class="pc-leg">
+<li><b class="pc-b pc-pt" aria-hidden="true">D</b>Départ</li>
+<li><b class="pc-b pc-pt" aria-hidden="true">A</b>Arrivée au pied du Beffroi</li>
+<li><b class="pc-b pc-km" aria-hidden="true">1</b>Repère à chaque kilomètre</li>
+<li><span class="pc-sw" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Une couleur par kilomètre</li>
+</ul>
+<div class="pc-actions">
+<span class="pc-dist">≈ 5,1 km</span>
+<button class="pill alt" type="button" id="pc-rejouer">Rejouer le tracé</button>
+<button class="pill alt" type="button" id="pc-centrer" hidden>Recentrer</button>
+</div>
+</figcaption>
+</figure>
+<p class="pc-aide mut" id="pc-aide" hidden></p>
+</div></section>
 
 </div>
 <div id="inscription" hidden>
@@ -1323,7 +1512,7 @@ html.cc-on body{padding-bottom:var(--cc-h,0px)}
 <a class="back" href="#">Retour au site</a>
 <nav class="legal-nav" aria-label="Documents du site"><a href="#mentions">Mentions légales</a><a href="#confidentialite" aria-current="page">Confidentialité</a><a href="#reglement">Règlement</a><a href="#autorisation">Autorisation parentale</a></nav>
 <h1 class="reg-h legal-h" tabindex="-1">Politique de confidentialité.</h1>
-<p class="lede mut">Version du 30 novembre 2026. Cette page explique quelles données personnelles sont collectées sur ce site, pourquoi, combien de temps elles sont conservées et comment exercer vos droits.</p>
+<p class="lede mut">Version du 2 décembre 2026. Cette page explique quelles données personnelles sont collectées sur ce site, pourquoi, combien de temps elles sont conservées et comment exercer vos droits.</p>
 <p class="noprint"><button class="pill alt" type="button" data-print>Imprimer ou enregistrer en PDF</button></p>
 <h2>1. Qui est responsable de vos données ?</h2>
 <p>Le responsable du traitement est l’association Aesthetic, association régie par la loi du 1er juillet 1901, dont le siège est à Millau (Aveyron). Pour toute question relative à vos données : <span class="todo">adresse e-mail de contact à compléter</span>.</p>
@@ -1351,12 +1540,13 @@ html.cc-on body{padding-bottom:var(--cc-h,0px)}
 <ul>
 <li>Google (Google Sheets et Google Apps Script), pour enregistrer les demandes envoyées depuis les formulaires du site ;</li>
 <li>Google (Google Fonts), pour afficher la police du site, uniquement si vous l’acceptez dans la gestion des cookies ;</li>
+<li>la Fondation OpenStreetMap (fond de carte) et Cloudflare (service cdnjs, qui fournit la bibliothèque de carte Leaflet), pour afficher la carte interactive du parcours, uniquement si vous l’acceptez ;</li>
 <li>Cloudflare, lorsque la vérification anti-robot Cloudflare Turnstile est activée sur les formulaires ;</li>
 <li>l’hébergeur du site : <span class="todo">à compléter</span>.</li>
 </ul>
 
 <h2>4. Vos données sortent-elles de l’Union européenne ?</h2>
-<p>Google et, le cas échéant, Cloudflare peuvent traiter des données en dehors de l’Union européenne. Ces transferts sont encadrés par les garanties prévues par le RGPD, par exemple des clauses contractuelles types ou une décision d’adéquation de la Commission européenne.</p>
+<p>Google et, selon les services utilisés, Cloudflare et la Fondation OpenStreetMap (établie au Royaume-Uni) peuvent traiter des données en dehors de l’Union européenne. Ces transferts sont encadrés par les garanties prévues par le RGPD, par exemple des clauses contractuelles types ou une décision d’adéquation de la Commission européenne.</p>
 
 <h2>5. Combien de temps conservons-nous vos données ?</h2>
 <ul>
@@ -1390,6 +1580,7 @@ html.cc-on body{padding-bottom:var(--cc-h,0px)}
 <li><strong>Mémorisation de vos choix</strong> (stockage local du navigateur, nom <span style="white-space:nowrap">« cr-consentement »</span>) : retient vos choix en matière de cookies, pour ne pas vous reposer la question à chaque visite. Votre choix, accord comme refus, est conservé 6 mois, puis il vous est redemandé. Strictement nécessaire, il ne demande pas d’accord.</li>
 <li><strong>Calcul anti-robot des formulaires</strong> : au moment d’un envoi, votre navigateur effectue un calcul de vérification. Rien n’est enregistré sur votre appareil ni transmis à un tiers.</li>
 <li><strong>Polices de caractères Google Fonts</strong>, uniquement avec votre accord : le site charge alors sa police (Manrope) depuis les serveurs de Google, qui reçoit votre adresse IP, l’adresse de la page et des informations techniques sur votre navigateur. Si vous refusez, le site s’affiche avec une police standard de votre appareil et fonctionne de la même façon.</li>
+<li><strong>Carte interactive du parcours</strong>, uniquement avec votre accord : le site charge alors la bibliothèque de carte Leaflet depuis cdnjs, un service de Cloudflare, et le fond de carte depuis les serveurs de la Fondation OpenStreetMap. Ils reçoivent votre adresse IP, l’adresse du site et des informations techniques sur votre navigateur. Si vous refusez, un aperçu simplifié du tracé, dessiné par le site lui-même, reste affiché.</li>
 </ul>
 <p>Vous pouvez donner, refuser ou retirer votre accord à tout moment, aussi simplement que vous l’avez donné, avec le lien « Gestion des cookies » en bas de chaque page du site.</p>
 <p class="noprint"><button class="pill alt" type="button" data-cc="ouvrir">Modifier mes choix de cookies</button></p>
@@ -1811,7 +2002,7 @@ html.cc-on body{padding-bottom:var(--cc-h,0px)}
 
   // Reveals (opacity + translate only, no blur: cheaper and cleaner).
   if (!rm && 'IntersectionObserver' in window) {
-    const targets = document.querySelectorAll('#concept .lead, #concept .cols > div, .gal > div, #deroule h2, #deroule .row, #cause h2, #cause p, #infos h2, #infos .info > div');
+    const targets = document.querySelectorAll('#concept .lead, #concept .cols > div, .gal > div, #deroule h2, #deroule .row, #cause h2, #cause p, #infos h2, #infos .info > div, #parcours h2, #parcours .pc-lede, #parcours .pc');
     targets.forEach(el => {
       el.classList.add('reveal');
       el.style.setProperty('--reveal-delay', Math.min([...el.parentElement.children].indexOf(el) * 90, 360) + 'ms');
@@ -2378,8 +2569,11 @@ html.cc-on body{padding-bottom:var(--cc-h,0px)}
 
 <script id="gestion-cookies-js">
 /* Gestion des cookies (2/2) : bandeau, panneau de réglages et lien « Gestion des cookies ».
-   Pour ajouter un service soumis à accord (statistiques, vidéos YouTube, Instagram, carte…) :
-   une catégorie de plus dans le panneau (case data-cat), et VERSION augmentée dans le script (1/2). */
+   Pour ajouter un service soumis à accord (statistiques, vidéos YouTube, Instagram…) : une catégorie
+   de plus dans le panneau (case data-cat). Le bandeau revient alors chez les visiteurs qui n’ont pas
+   encore répondu pour ce service, sans effacer leurs autres choix. Un service peut aussi demander son
+   accord sur place (bouton « Afficher la carte détaillée ») avec CR_CONSENT.choisir(catégorie, true).
+   Chaque changement est annoncé aux autres scripts par l’évènement « cr-consentement » (detail : les choix). */
 (() => {
   const CC = window.CR_CONSENT;
   const banner = document.getElementById('cc'), panel = document.getElementById('cc-panel'), toast = document.getElementById('cc-toast');
@@ -2387,6 +2581,7 @@ html.cc-on body{padding-bottom:var(--cc-h,0px)}
   const root = document.documentElement, cases = () => [...panel.querySelectorAll('input[data-cat]')];
   let opener = null, modal = false, tt = 0;
   const choix = () => { const c = CC.lire(); return c ? c.choix : null; };
+  const complet = c => !!c && cases().every(i => typeof c[i.dataset.cat] === 'boolean');   // une réponse pour chaque service
   const caler = () => root.style.setProperty('--cc-h', banner.hidden ? '0px' : Math.ceil(banner.getBoundingClientRect().height) + 'px');
   const bandeau = on => { banner.hidden = !on; root.classList.toggle('cc-on', on); caler(); };
   const ouvert = () => panel.hasAttribute('open');
@@ -2417,9 +2612,16 @@ html.cc-on body{padding-bottom:var(--cc-h,0px)}
     panel.querySelector('.cc-panel-in').scrollTop = 0;
     document.getElementById('cc-ph').focus({ preventScroll: true });
   }
+  function stocker(v) { try { localStorage.setItem(CC.KEY, JSON.stringify({ v: CC.VERSION, date: new Date().toISOString(), choix: v })); } catch (e) {} }
+  function appliquer(v) {
+    CC.polices(v.polices === true);
+    document.dispatchEvent(new CustomEvent('cr-consentement', { detail: Object.assign({}, v) }));
+  }
+  // Accord donné sur place par un service : les autres choix sont gardés, le bandeau reste tant qu’il manque une réponse.
+  CC.choisir = (cat, oui) => { const v = Object.assign({}, choix() || {}, { [cat]: oui === true }); stocker(v); appliquer(v); bandeau(!complet(v)); };
   function enregistrer(valeurs) {
-    try { localStorage.setItem(CC.KEY, JSON.stringify({ v: CC.VERSION, date: new Date().toISOString(), choix: valeurs })); } catch (e) {}
-    CC.polices(valeurs.polices === true);
+    stocker(valeurs);
+    appliquer(valeurs);
     bandeau(false);
     fermer();
     annoncer('Tes choix sont enregistrés.');
@@ -2439,8 +2641,297 @@ html.cc-on body{padding-bottom:var(--cc-h,0px)}
   if ('ResizeObserver' in window) new ResizeObserver(caler).observe(banner);
   addEventListener('resize', caler, { passive: true });
   // Un choix fait dans un autre onglet s'applique aussi à celui-ci.
-  addEventListener('storage', e => { if (e.key === CC.KEY) { const c = choix(); CC.polices(!!(c && c.polices === true)); bandeau(!c); } });
-  bandeau(!choix());
+  addEventListener('storage', e => { if (e.key === CC.KEY) { const c = choix(); appliquer(c || {}); bandeau(!complet(c)); } });
+  bandeau(!complet(choix()));
+})();
+</script>
+<script id="soulignes-js">
+/* Mots-clés soulignés à la main (.u-key, couleur data-u = 1 à 5 de la palette) : le trait est tracé
+   sous les mots quand le titre arrive à l’écran, une seule fois. Il est placé par mesure, ce qui
+   évite de positionner un élément à l’intérieur du texte en dégradé (.mc).
+   Déroulé : l’étape qui passe au centre de l’écran reçoit un coup de surligneur. */
+(() => {
+  const NS = 'http://www.w3.org/2000/svg', IO = 'IntersectionObserver' in window;
+  const f = n => n.toFixed(1);
+  const FORMES = [
+    (w, h) => `M${f(w * .01)} ${f(h * .66)}C${f(w * .2)} ${f(h * .4)} ${f(w * .5)} ${f(h * .34)} ${f(w * .72)} ${f(h * .44)}S${f(w * .94)} ${f(h * .6)} ${f(w * .99)} ${f(h * .3)}`,
+    (w, h) => `M${f(w * .015)} ${f(h * .52)}C${f(w * .3)} ${f(h * .28)} ${f(w * .62)} ${f(h * .7)} ${f(w * .985)} ${f(h * .4)}`
+  ];
+  // Chrome garde parfois l’ancienne taille d’un SVG en position absolue dans un titre « text-wrap: balance »
+  // quand on le modifie : le souligné est donc recréé, déjà dimensionné, à chaque changement de géométrie.
+  const items = [...document.querySelectorAll('.u-key')].map((k, i) => {
+    const host = k.closest('h1, h2, h3, p') || k.parentElement;
+    host.classList.add('u-host');
+    return { k, host, svg: null, geo: '', couleur: 'var(--mc-' + (/^[1-5]$/.test(k.dataset.u || '') ? k.dataset.u : 2) + ')', forme: FORMES[i % FORMES.length] };
+  });
+  function placer() {
+    items.forEach(it => {
+      const rs = it.k.getClientRects();
+      if (!rs.length) return;                                    // vue masquée (inscription, documents…)
+      const r = rs[rs.length - 1], b = it.host.getBoundingClientRect();
+      const fs = parseFloat(getComputedStyle(it.k).fontSize) || 40;
+      const w = r.width + fs * .12, h = fs * .32, ep = Math.max(3, fs * .105);
+      const x = r.left - b.left - it.host.clientLeft - fs * .06, y = r.bottom - b.top - it.host.clientTop - fs * .23;
+      const geo = [x, y, w, h, ep].map(f).join(' ');
+      if (geo === it.geo && it.svg && it.svg.isConnected) return;
+      it.geo = geo;
+      const svg = document.createElementNS(NS, 'svg'), path = document.createElementNS(NS, 'path');
+      svg.setAttribute('class', 'u-svg'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false');
+      svg.setAttribute('viewBox', `0 0 ${f(w)} ${f(h)}`);
+      svg.style.cssText = `--uc:${it.couleur};left:${f(x)}px;top:${f(y)}px;width:${f(w)}px;height:${f(h)}px`;
+      path.setAttribute('pathLength', '1'); path.setAttribute('d', it.forme(w, h)); path.style.strokeWidth = f(ep) + 'px';
+      svg.appendChild(path);
+      if (it.svg && it.svg.isConnected) it.svg.replaceWith(svg); else it.host.appendChild(svg);
+      it.svg = svg;
+    });
+  }
+  let t = 0;
+  const bientot = () => { cancelAnimationFrame(t); t = requestAnimationFrame(placer); };
+  placer();
+  addEventListener('resize', bientot, { passive: true });
+  addEventListener('load', bientot);
+  if (document.fonts) { if (document.fonts.ready) document.fonts.ready.then(bientot); if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', bientot); }
+  if ('ResizeObserver' in window) { const ro = new ResizeObserver(bientot); items.forEach(it => ro.observe(it.host)); }
+  if (IO) {
+    const io = new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('u-on'); o.unobserve(e.target); } }), { rootMargin: '0px 0px -20% 0px', threshold: .4 });
+    items.forEach(it => io.observe(it.host));
+  } else items.forEach(it => it.host.classList.add('u-on'));
+
+  const rows = [...document.querySelectorAll('#deroule .row')];
+  if (IO && rows.length) {
+    const io = new IntersectionObserver(es => {
+      const e = es.filter(x => x.isIntersecting).pop();
+      if (e) rows.forEach(r => r.classList.toggle('is-on', r === e.target));
+    }, { rootMargin: '-47% 0px -47% 0px' });
+    rows.forEach(r => io.observe(r));
+  }
+})();
+</script>
+<script id="carte-parcours-js">
+/* Carte du parcours (≈ 5,1 km), relevé sur l’itinéraire OpenRunner et recalé sur OpenStreetMap.
+   Sans accord « carte » : un aperçu du tracé est dessiné par le site lui-même, sans appel à un autre site.
+   Avec l’accord : la bibliothèque Leaflet (cdnjs, Cloudflare) et le fond de carte OpenStreetMap sont chargés,
+   seulement quand la section approche de l’écran. Retirer l’accord retire la carte et remet l’aperçu. */
+(() => {
+  const cadre = document.getElementById('pc-cadre');
+  if (!cadre) return;
+  const q = id => document.getElementById(id), CC = window.CR_CONSENT, NS = 'http://www.w3.org/2000/svg';
+  const svg = q('pc-apercu'), pins = q('pc-pins'), accord = q('pc-accord'), msg = q('pc-msg'), indice = q('pc-indice');
+  const bCharger = q('pc-charger'), bRejouer = q('pc-rejouer'), bCentrer = q('pc-centrer'), aide = q('pc-aide');
+  const rm = matchMedia('(prefers-reduced-motion: reduce)'), tactile = matchMedia('(pointer: coarse)');
+  const LEAFLET = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
+  const LEAFLET_SRI = 'sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==';
+  const TUILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+  // Tronçons [latitude, longitude] : les cinq premiers s’arrêtent chacun sur une borne kilométrique.
+  const SEG = [[[44.10058,3.08101],[44.10071,3.08101],[44.1008,3.08096],[44.10095,3.08096],[44.10102,3.08099],[44.10109,3.08095],[44.10121,3.08093],[44.10169,3.0809],[44.10188,3.08087],[44.102,3.08087],[44.10206,3.08086],[44.10286,3.08039],[44.10293,3.08032],[44.103,3.0803],[44.10331,3.08011],[44.1035,3.07993],[44.10355,3.07987],[44.10356,3.07984],[44.10354,3.07981],[44.10244,3.0795],[44.10236,3.07951],[44.1023,3.07946],[44.10221,3.07943],[44.10048,3.07895],[44.10039,3.07895],[44.10032,3.0789],[44.09985,3.07877],[44.09981,3.07877],[44.09975,3.0788],[44.09969,3.0788],[44.09965,3.07877],[44.0996,3.07867],[44.09957,3.07864],[44.09946,3.07867],[44.09938,3.07866],[44.09899,3.07855],[44.09886,3.07848],[44.09871,3.07846],[44.09862,3.07839],[44.09855,3.07837],[44.09847,3.07833],[44.09837,3.07822],[44.09836,3.07821]],[[44.09836,3.07821],[44.09826,3.07813],[44.09824,3.07814],[44.09822,3.07817],[44.0981,3.07848],[44.09806,3.07852],[44.09787,3.07846],[44.09719,3.07821],[44.09713,3.0782],[44.09711,3.07822],[44.09705,3.07837],[44.09704,3.07853],[44.09694,3.079],[44.09691,3.0791],[44.09688,3.07911],[44.09667,3.07882],[44.09657,3.07863],[44.09647,3.07848],[44.09623,3.07794],[44.09607,3.0777],[44.09604,3.0776],[44.09597,3.07754],[44.09592,3.07746],[44.09573,3.07711],[44.09558,3.07673],[44.09551,3.07653],[44.09542,3.07638],[44.09501,3.07548],[44.09497,3.07537],[44.09495,3.07528],[44.09489,3.0752],[44.09485,3.07512],[44.09444,3.0742],[44.09436,3.07412],[44.09429,3.0741],[44.09422,3.07406],[44.09418,3.07406],[44.09415,3.07409],[44.09362,3.07464],[44.09357,3.07472],[44.09346,3.07478],[44.09265,3.07556],[44.09256,3.07562],[44.09253,3.07566]],[[44.09253,3.07566],[44.09244,3.07578],[44.09239,3.07582],[44.09251,3.07602],[44.09256,3.07613],[44.09257,3.0762],[44.09263,3.07629],[44.09269,3.07657],[44.0929,3.07726],[44.09309,3.07806],[44.09314,3.07874],[44.09317,3.07887],[44.09316,3.07896],[44.09316,3.07907],[44.09318,3.07958],[44.09318,3.08007],[44.0932,3.08032],[44.0933,3.08047],[44.09331,3.08051],[44.0933,3.08059],[44.09333,3.08064],[44.09383,3.08088],[44.09392,3.08096],[44.094,3.08096],[44.09416,3.08104],[44.09423,3.08108],[44.09425,3.08112],[44.09421,3.08135],[44.09408,3.08155],[44.09399,3.08194],[44.09383,3.08238],[44.0938,3.0825],[44.09376,3.08281],[44.09374,3.08312],[44.09376,3.08323],[44.09375,3.08335],[44.09378,3.08374],[44.0938,3.08388],[44.09385,3.08414],[44.09415,3.08494],[44.09433,3.08519],[44.09438,3.08541],[44.09449,3.08565],[44.09456,3.08573],[44.09465,3.08589]],[[44.09465,3.08589],[44.09472,3.08602],[44.09486,3.08631],[44.09505,3.08659],[44.09525,3.08686],[44.0955,3.08706],[44.09553,3.08706],[44.0956,3.08701],[44.0956,3.08712],[44.09564,3.08717],[44.09604,3.08733],[44.0961,3.08733],[44.09617,3.08738],[44.09643,3.08749],[44.09685,3.08764],[44.09697,3.08767],[44.09739,3.08772],[44.0975,3.08768],[44.09791,3.08767],[44.09799,3.08765],[44.09804,3.08761],[44.09816,3.08763],[44.09836,3.08759],[44.09903,3.08739],[44.09907,3.08736],[44.09908,3.08728],[44.09908,3.08733],[44.09911,3.08736],[44.09936,3.08729],[44.0994,3.08726],[44.09941,3.08723],[44.09945,3.08706],[44.09947,3.087],[44.09953,3.08694],[44.09975,3.08685],[44.09977,3.08681],[44.09977,3.08673],[44.09979,3.0867],[44.0999,3.08666],[44.10043,3.08634],[44.10049,3.08632],[44.10055,3.08639],[44.1006,3.0864],[44.10134,3.08601],[44.10138,3.08602],[44.10141,3.08611],[44.10144,3.08613],[44.10147,3.08612],[44.10153,3.08605],[44.10168,3.08602],[44.10173,3.08602],[44.10162,3.08603],[44.10159,3.08605],[44.10155,3.08611],[44.10156,3.08606],[44.10151,3.08584],[44.10151,3.08567],[44.10148,3.0856],[44.10145,3.08551],[44.10141,3.08547],[44.10125,3.08547]],[[44.10125,3.08547],[44.10119,3.08546],[44.10112,3.08548],[44.10094,3.08549],[44.10042,3.08562],[44.10039,3.08561],[44.10038,3.08559],[44.1003,3.08495],[44.10012,3.08384],[44.09996,3.08304],[44.09996,3.08295],[44.09991,3.08284],[44.09971,3.08214],[44.09958,3.08149],[44.09957,3.08144],[44.09959,3.0814],[44.09983,3.08129],[44.0999,3.08121],[44.09992,3.08116],[44.09986,3.08069],[44.09987,3.08058],[44.09983,3.08048],[44.09976,3.08004],[44.09974,3.07998],[44.09972,3.07996],[44.09969,3.07997],[44.09923,3.08028],[44.0991,3.08031],[44.09897,3.08053],[44.09889,3.08064],[44.0988,3.08071],[44.09872,3.0808],[44.09864,3.08084],[44.0986,3.08084],[44.09837,3.08075],[44.09832,3.08072],[44.09823,3.08062],[44.09815,3.08059],[44.09812,3.08059],[44.09806,3.08062],[44.09802,3.08063],[44.09769,3.08056],[44.09766,3.08057],[44.09764,3.08059],[44.09758,3.08077],[44.09754,3.08083],[44.09749,3.08085],[44.09743,3.08085],[44.09741,3.08083],[44.0974,3.08077],[44.09745,3.08048],[44.0975,3.08028],[44.0975,3.08018],[44.09755,3.08009]],[[44.09755,3.08009],[44.09763,3.07996],[44.09765,3.07985],[44.09774,3.07962],[44.09784,3.07921],[44.09789,3.07907],[44.09795,3.07905],[44.09802,3.07898],[44.09807,3.07895]]];
+  const COUL = [1, 2, 3, 4, 5, 5];
+
+  // ---------- Géométrie : distances le long du tracé, en mètres ----------
+  const rad = Math.PI / 180;
+  const dist = (a, b) => { const h = Math.sin((b[0] - a[0]) * rad / 2) ** 2 + Math.cos(a[0] * rad) * Math.cos(b[0] * rad) * Math.sin((b[1] - a[1]) * rad / 2) ** 2; return 12742017.6 * Math.asin(Math.sqrt(h)); };
+  const CUM = []; let TOT = 0;
+  SEG.forEach(s => { const c = [TOT]; for (let i = 1; i < s.length; i++) c.push(TOT += dist(s[i - 1], s[i])); CUM.push(c); });
+  const fin = j => CUM[j][CUM[j].length - 1];
+  const DEP = SEG[0][0], ARR = SEG[SEG.length - 1][SEG[SEG.length - 1].length - 1];
+  function morceau(j, s) {                                         // partie du tronçon j déjà parcourue à la distance s
+    const c = CUM[j], p = SEG[j];
+    if (s <= c[0]) return [];
+    if (s >= c[c.length - 1]) return p;
+    let i = 1; while (c[i] < s) i++;
+    const t = (s - c[i - 1]) / (c[i] - c[i - 1] || 1), a = p[i - 1], b = p[i];
+    return p.slice(0, i).concat([[a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]]);
+  }
+  function point(s) {
+    s = Math.max(0, Math.min(TOT, s));
+    for (let j = 0; j < SEG.length; j++) if (s <= fin(j)) { const m = morceau(j, s); return m.length ? m[m.length - 1] : SEG[j][0]; }
+    return ARR;
+  }
+  const cap = (u, v) => Math.atan2(-(v[0] - u[0]) / Math.cos(u[0] * rad), v[1] - u[1]) / rad;   // angle à l’écran (Mercator)
+
+  // ---------- Repères communs à l’aperçu et à la carte : sens de course, bornes, départ, arrivée ----------
+  const pop = html => '<span class="pc-pop">' + html + '</span>';
+  const PINS = [];
+  for (let k = 0; k < 5; k++) {
+    const a = k ? fin(k - 1) : 0, b = fin(k);
+    [.25, .5, .75].forEach(x => {
+      const s = a + (b - a) * x;
+      PINS.push({ p: point(s), s, z: 0, html: pop(`<i class="pc-b pc-fl" style="--a:${cap(point(s - 10), point(s + 10)).toFixed(0)}deg"><svg viewBox="0 0 10 10"><path d="M2.3 1.7 8.7 5 2.3 8.3 4 5Z"/></svg></i>`) });
+    });
+  }
+  for (let k = 0; k < 5; k++) PINS.push({ p: SEG[k][SEG[k].length - 1], s: fin(k), z: 500, html: pop(`<b class="pc-b pc-km">${k + 1}</b>`) });
+  PINS.push({ p: DEP, s: 0, z: 900, html: pop('<b class="pc-b pc-pt">D</b><span class="pc-tag pc-tag-e">Départ</span>') });
+  PINS.push({ p: ARR, s: TOT, z: 1000, html: pop('<b class="pc-b pc-pt">A</b><span class="pc-tag pc-tag-e">Arrivée · Beffroi</span>') });
+
+  // ---------- Aperçu dessiné sur place (projection Mercator, comme la carte) ----------
+  const merc = p => [p[1], Math.log(Math.tan(Math.PI / 4 + p[0] * rad / 2)) / rad];
+  const BB = (() => { const m = SEG.flat().map(merc), x = m.map(p => p[0]), y = m.map(p => p[1]); return [Math.min(...x), Math.max(...x), Math.min(...y), Math.max(...y)]; })();
+  const el = (tag, at) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); return e; };
+  let proj = null, A = null;
+  const trace = pts => pts.length > 1 ? 'M' + pts.map(p => { const v = proj(p); return v[0].toFixed(1) + ' ' + v[1].toFixed(1); }).join('L') : '';
+  function apercu() {
+    const W = cadre.clientWidth, H = cadre.clientHeight;
+    if (!W || !H) { proj = null; return; }
+    const [x0, x1, y0, y1] = BB, marge = Math.max(30, Math.min(W, H) * .09);
+    const sur = !accord.hidden && getComputedStyle(accord).position === 'absolute';      // demande d’accord posée sur l’aperçu
+    const haut = marge, bas = sur ? Math.max(marge, accord.offsetHeight + 30) : marge;
+    const k = Math.min((W - 2 * marge) / (x1 - x0), (H - haut - bas) / (y1 - y0));
+    const ox = (W - (x1 - x0) * k) / 2, oy = haut + (H - haut - bas - (y1 - y0) * k) / 2;
+    proj = p => { const m = merc(p); return [ox + (m[0] - x0) * k, oy + (y1 - m[1]) * k]; };
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.textContent = '';
+    svg.appendChild(el('path', { class: 'pc-fantome', d: SEG.map(trace).join('') }));
+    A = { g: SEG.map(() => svg.appendChild(el('path', { class: 'pc-gaine' }))), t: SEG.map((_, j) => svg.appendChild(el('path', { class: 'pc-trait pc-c' + COUL[j] }))) };
+    A.cur = svg.appendChild(el('circle', { class: 'pc-cur', r: 7 }));
+    pins.textContent = '';
+    A.pins = PINS.map(pin => {
+      const d = document.createElement('div'), v = proj(pin.p);
+      d.className = 'pc-pin'; d.style.cssText = `left:${v[0].toFixed(1)}px;top:${v[1].toFixed(1)}px;z-index:${pin.z}`; d.innerHTML = pin.html;
+      return { el: pins.appendChild(d), s: pin.s };
+    });
+  }
+  function dessinerApercu(s) {
+    if (!proj || !A) return;
+    SEG.forEach((_, j) => { const d = trace(morceau(j, s)); A.g[j].setAttribute('d', d); A.t[j].setAttribute('d', d); });
+    const v = proj(point(s));
+    A.cur.setAttribute('cx', v[0].toFixed(1)); A.cur.setAttribute('cy', v[1].toFixed(1)); A.cur.classList.toggle('on', s > 0 && s < TOT);
+    A.pins.forEach(p => p.el.classList.toggle('pc-off', s + 1 < p.s));
+  }
+
+  // ---------- Animation du tracé ----------
+  let rendu = dessinerApercu, raf = 0, sCour = 0, joue = false, carte = null;
+  const poser = s => { sCour = s; rendu(s); };
+  function jouer() {
+    cancelAnimationFrame(raf); joue = true;
+    if (rm.matches) { poser(TOT); return; }
+    const t0 = performance.now(), D = 4800;
+    const pas = t => { const k = Math.min(1, (t - t0) / D), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2; poser(TOT * e); if (k < 1) raf = requestAnimationFrame(pas); };
+    raf = requestAnimationFrame(pas);
+  }
+
+  // ---------- Carte détaillée (Leaflet + OpenStreetMap), chargée seulement avec l’accord ----------
+  function chargerLeaflet() {
+    if (window.L && window.L.map && window.L.version) return Promise.resolve(window.L);
+    return new Promise((ok, ko) => {
+      const s = document.createElement('script');
+      s.src = LEAFLET; s.integrity = LEAFLET_SRI; s.crossOrigin = 'anonymous'; s.referrerPolicy = 'no-referrer';
+      s.onload = () => (window.L && window.L.map ? ok(window.L) : ko(new Error('Leaflet absent')));
+      s.onerror = () => { s.remove(); ko(new Error('Leaflet non chargé')); };
+      document.head.appendChild(s);
+    });
+  }
+  function creerCarte(L) {
+    const div = document.createElement('div');
+    div.className = 'pc-map'; div.id = 'pc-map';
+    div.setAttribute('aria-label', 'Carte interactive du parcours. Au clavier : flèches pour la déplacer, + et − pour zoomer.');
+    cadre.insertBefore(div, indice);
+    const anime = !rm.matches;
+    const map = L.map(div, { zoomControl: false, attributionControl: false, scrollWheelZoom: false, dragging: !tactile.matches, zoomSnap: .5, minZoom: 13, maxZoom: 19, zoomAnimation: anime, fadeAnimation: anime, markerZoomAnimation: anime });
+    const cadrage = L.latLngBounds(SEG.flat());
+    map.setView(cadrage.getCenter(), 15, { animate: false });
+    L.control.zoom({ position: 'topright', zoomInTitle: 'Zoomer', zoomOutTitle: 'Dézoomer' }).addTo(map);
+    L.control.attribution({ position: 'bottomright', prefix: '<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>' }).addTo(map);
+    const fond = L.tileLayer(TUILES, { maxZoom: 19, className: 'pc-tuiles', attribution: '© les contributeurs d’<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(map);
+    let tuilesOk = 0, tuilesKo = 0;
+    fond.on('tileload', () => { if (!tuilesOk++ && cadre.classList.contains('pc-sans-fond')) { cadre.classList.remove('pc-sans-fond'); taire(); } });
+    fond.on('tileerror', () => { if (!tuilesOk && ++tuilesKo === 4) { cadre.classList.add('pc-sans-fond'); dire('Le fond de carte n’a pas pu être chargé. Le tracé reste affiché.'); } });
+    L.polyline(SEG, { className: 'pc-fantome', interactive: false }).addTo(map);
+    const gaines = SEG.map(() => L.polyline([], { className: 'pc-gaine', interactive: false }).addTo(map));
+    const traits = SEG.map((_, j) => L.polyline([], { className: 'pc-trait pc-c' + COUL[j], interactive: false }).addTo(map));
+    const cur = L.circleMarker(DEP, { radius: 7, className: 'pc-cur', interactive: false }).addTo(map);
+    const marques = PINS.map(pin => ({ s: pin.s, el: L.marker(pin.p, { icon: L.divIcon({ className: 'pc-pin', html: pin.html, iconSize: [0, 0] }), interactive: false, keyboard: false, zIndexOffset: pin.z }).addTo(map).getElement() }));
+    let vide = !div.clientWidth;
+    const centrer = a => map.fitBounds(cadrage, { padding: [26, 26], animate: a });
+    if (!vide) centrer(false);
+    map.setMaxBounds(cadrage.pad(1.6));
+    // Molette : seulement après un clic sur la carte, pour ne pas bloquer le défilement de la page.
+    let ti = 0;
+    div.addEventListener('wheel', e => {
+      if (map.scrollWheelZoom.enabled() || e.ctrlKey) return;
+      indice.firstChild.textContent = 'Clique sur la carte pour zoomer avec la molette';
+      indice.classList.add('on'); clearTimeout(ti); ti = setTimeout(() => indice.classList.remove('on'), 1400);
+    }, { passive: true });
+    map.on('click focus', () => { map.scrollWheelZoom.enable(); indice.classList.remove('on'); });
+    map.on('blur', () => map.scrollWheelZoom.disable());
+    div.addEventListener('mouseleave', () => map.scrollWheelZoom.disable());
+    const ro = 'ResizeObserver' in window ? new ResizeObserver(() => {
+      if (!div.clientWidth) { vide = true; return; }
+      map.invalidateSize({ pan: false });
+      if (vide) { vide = false; centrer(false); }
+    }) : null;
+    if (ro) ro.observe(div);
+    return {
+      dessiner(s) {
+        SEG.forEach((_, j) => { const m = morceau(j, s); gaines[j].setLatLngs(m); traits[j].setLatLngs(m); });
+        cur.setLatLng(point(s)); div.classList.toggle('pc-anime', s > 0 && s < TOT);
+        marques.forEach(m => { if (m.el) m.el.classList.toggle('pc-off', s + 1 < m.s); });
+      },
+      centrer: () => centrer(!rm.matches),
+      detruire() { clearTimeout(ti); if (ro) ro.disconnect(); map.remove(); div.remove(); indice.classList.remove('on'); }
+    };
+  }
+
+  // ---------- Accord, chargement, retrait ----------
+  const lireAccord = () => { try { const c = CC && CC.lire(); return !!(c && c.choix && c.choix.carte === true); } catch (e) { return false; } };
+  let veut = lireAccord(), proche = false, charge = null;
+  function dire(t, reessayer) {
+    msg.textContent = t; msg.hidden = false;
+    if (reessayer) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'lnk'; b.textContent = 'Réessayer';
+      b.addEventListener('click', () => { taire(); activer(); });
+      msg.append(' ', b);
+    }
+  }
+  function taire() { msg.hidden = true; msg.textContent = ''; }
+  function activer() {
+    if (carte || charge) return;
+    dire('Chargement de la carte…');
+    charge = chargerLeaflet().then(L => {
+      charge = null;
+      if (!veut || carte) { taire(); return; }
+      try { carte = creerCarte(L); } catch (e) { carte = null; dire('La carte détaillée n’a pas pu s’afficher. L’aperçu du tracé reste affiché.', true); return; }
+      taire();
+      svg.hidden = pins.hidden = true; bCentrer.hidden = false; cadre.classList.add('pc-avec-carte');
+      aide.textContent = tactile.matches ? 'Avec deux doigts : écarte-les pour zoomer, fais-les glisser pour déplacer la carte.' : 'Fais glisser la carte pour la déplacer. Clique dessus pour zoomer avec la molette, ou utilise les boutons + et −.';
+      aide.hidden = false;
+      rendu = carte.dessiner;
+      if (joue) jouer(); else poser(sCour);
+    }, () => { charge = null; if (veut) dire('La carte détaillée n’a pas pu être chargée. L’aperçu du tracé reste affiché.', true); });
+  }
+  function desactiver() {
+    cancelAnimationFrame(raf);
+    if (carte) { carte.detruire(); carte = null; }
+    svg.hidden = pins.hidden = false; bCentrer.hidden = aide.hidden = true;
+    cadre.classList.remove('pc-avec-carte', 'pc-sans-fond');
+    rendu = dessinerApercu; taire();
+    apercu(); poser(joue ? TOT : sCour);
+  }
+  function etat() {
+    const avant = accord.hidden;
+    accord.hidden = veut;
+    if (veut && proche) activer();
+    else if (!veut && carte) desactiver();
+    else if (!veut && charge) taire();
+    if (!carte && avant !== accord.hidden) { apercu(); poser(sCour); }
+  }
+  bCharger.addEventListener('click', () => {
+    veut = true; proche = true;
+    if (CC && typeof CC.choisir === 'function') CC.choisir('carte', true);   // enregistre l’accord, garde les autres choix
+    etat();
+  });
+  document.addEventListener('cr-consentement', e => { veut = !!(e.detail && e.detail.carte === true); etat(); });
+  bRejouer.addEventListener('click', jouer);
+  bCentrer.addEventListener('click', () => { if (carte) carte.centrer(); });
+
+  // ---------- Mise en route ----------
+  accord.hidden = veut;
+  apercu(); poser(rm.matches ? TOT : 0);
+  const refaire = () => { if (!carte) { apercu(); poser(sCour); } };
+  if ('ResizeObserver' in window) new ResizeObserver(refaire).observe(cadre); else addEventListener('resize', refaire);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(es => { if (es[0].isIntersecting && !joue) jouer(); }, { threshold: .35 }).observe(cadre);
+    new IntersectionObserver(es => { if (es[0].isIntersecting && !proche) { proche = true; etat(); } }, { rootMargin: '700px 0px' }).observe(cadre);
+  } else { proche = true; joue = true; poser(TOT); etat(); }
 })();
 </script>
 
