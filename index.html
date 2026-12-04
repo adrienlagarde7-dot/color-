@@ -586,8 +586,8 @@ b { margin-bottom: calc(10 * var(--u)); font-size: calc(17 * var(--u)); font-wei
 .cause :focus-visible{outline-color:#fff}
 .skip{position:fixed;left:calc(16 * var(--u));top:calc(-90 * var(--u));z-index:2000;background:var(--fg);color:var(--bg);padding:calc(12 * var(--u)) calc(18 * var(--u));border-radius:calc(999 * var(--u));font-weight:800;font-size:calc(13 * var(--u));transition:top .2s}
 .skip:focus{top:calc(12 * var(--u))}
-.color-sequence.is-enhanced{height:330svh}
-@media(max-width:640px){.color-sequence.is-enhanced{height:290svh}}
+.color-sequence.is-enhanced{height:calc(100lvh + 88.55svh - var(--header-height) * .615 + var(--rallonge, 0px))}
+@media(max-width:640px){.color-sequence.is-enhanced{height:calc(100lvh + 73.15svh - var(--header-height) * .615 + var(--rallonge, 0px))}}
 .sequence-stage{background:var(--bg)}
 .sequence-stage::before{transition:none;will-change:transform,opacity}
 .sequence-title{color:var(--fg);text-shadow:none;will-change:transform,opacity}
@@ -1088,9 +1088,40 @@ svg.leaflet-zoom-animated{will-change:transform}
 }
 .cv-tout #concept,.cv-tout #deroule,.cv-tout #infos,.cv-tout .gal{content-visibility:visible}
 @media (max-width:860px){#deroule h2{position:relative;top:auto}}
+/* ===== Explosion d’ouverture : plein écran sur téléphone, et plus fluide ===== */
+/* La scène suit la plus grande hauteur d’écran (barres de Safari repliées) au lieu de la plus petite, qui laissait
+   le bas de l’écran sans animation sur iPhone. Sur écran tactile, le titre et l’invite restent dans la zone visible
+   quand les barres sont dépliées (marge basse = écart entre les deux hauteurs). */
+.color-sequence{height:calc(100vh - var(--header-height));height:calc(100lvh - var(--header-height) + var(--rallonge, 0px))}
+.sequence-stage{height:calc(100vh - var(--header-height));height:calc(100lvh - var(--header-height) + var(--rallonge, 0px))}
+.sequence-stage::before{display:none}
+.powder-halo{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
+.halo-bas{z-index:1}
+.halo-haut{z-index:3}
+@media (pointer:coarse){
+  .sequence-stage{padding-bottom:calc(100lvh - 100svh)}
+  .sequence-scroll-hint{bottom:calc(100lvh - 100svh + clamp(calc(22 * var(--u)), 4vh, calc(42 * var(--u))))}
+  .sequence-index{bottom:calc(100lvh - 100svh + clamp(calc(29 * var(--u)), 4.5vh, calc(48 * var(--u))))}
+}
+@media (pointer:coarse) and (max-width:640px){.sequence-scroll-hint{bottom:calc(100lvh - 100svh + 23 * var(--u))}}
+@media (prefers-reduced-motion:reduce){.powder-halo{display:none}}
+/* Barre de progression en haut de page : un seul élément transformé, au lieu d’une variable CSS sur toute la page. */
+body::before{display:none}
+.progres{position:fixed;z-index:1000;left:0;top:0;width:100%;height:calc(3 * var(--u));background:linear-gradient(90deg,#5667ef,#ed5ab5,#ffc64b);transform-origin:0 50%;transform:scaleX(0);will-change:transform;pointer-events:none}
+@media print{.progres{display:none}}
+.en-sequence .site-header{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--bg)}
+.en-sequence .cc-in{-webkit-backdrop-filter:none;backdrop-filter:none;background:color-mix(in srgb,var(--bg) 96%,transparent)}
+/* Fin de l’explosion : le contenu suivant monte par-dessus pendant que les couleurs s’estompent (rideau), au lieu
+   d’attendre qu’un écran vide ait défilé. Le chevauchement est égal à la fin de l’animation, qui reste visible au-dessus. */
+:root{--rideau:calc(25.3svh + var(--header-height) * .11)}
+@media (max-width:640px){:root{--rideau:calc(20.9svh + var(--header-height) * .11)}}
+.color-sequence.is-enhanced + .w{position:relative;z-index:2;isolation:isolate;margin-top:calc(-1 * var(--rideau))}
+.color-sequence.is-enhanced + .w::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw);background:linear-gradient(to bottom,transparent,var(--bg) calc(72 * var(--u)))}
+@media (max-width:640px){.color-sequence.is-enhanced + .w::before{background:linear-gradient(to bottom,transparent,var(--bg) calc(40 * var(--u)))}}
 </style>
 </head>
 <body>
+<div class="progres" aria-hidden="true"></div>
 <a class="skip" href="#concept">Aller au contenu</a>
 <div id="cc" class="cc" role="region" aria-labelledby="cc-h" hidden>
 <div class="cc-in">
@@ -1880,19 +1911,56 @@ svg.leaflet-zoom-animated{will-change:transform}
   const DOC_TITLES = { mentions: 'Mentions légales', confidentialite: 'Politique de confidentialité', reglement: 'Règlement de la course', autorisation: 'Autorisation parentale' };
   const docs = DOC_IDS.map(id => $('#' + id));
   const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const grossier = matchMedia('(pointer: coarse)').matches;          // téléphone, tablette
   const ctx = cv.getContext('2d');
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const smooth = t => t * t * (3 - 2 * t);
   const outExpo = t => t >= 1 ? 1 : 1 - Math.pow(2, -10 * t);
   const rnd = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+  // Fin de l’explosion accélérée : jusqu’à 55 % de l’animation, même rythme qu’avant ; ensuite, le reste
+  // (les couleurs qui s’estompent) se joue sur moins de la moitié du défilement d’origine, pendant que le
+  // contenu suivant monte déjà par-dessus (voir le « rideau » dans les styles).
+  const DEBUT = .55, RYTHME = .77, Q0 = DEBUT / RYTHME;
+  const finAcceleree = q => q <= Q0 ? q * RYTHME : DEBUT + (q - Q0) * (1 - DEBUT) / (1 - Q0);
   const PAL = [[255,77,131],[255,190,50],[60,117,245],[39,190,137],[171,83,231],[255,111,55],[32,185,207]];
+  const PALS = PAL.map(c => `rgb(${c})`);
   const sprites = PAL.map(c => {
     const s = document.createElement('canvas'); s.width = s.height = 128;
     const g = s.getContext('2d'), gr = g.createRadialGradient(64,64,0,64,64,64);
     gr.addColorStop(0, `rgba(${c},.55)`); gr.addColorStop(.5, `rgba(${c},.22)`); gr.addColorStop(1, `rgba(${c},0)`);
     g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return s;
   });
-  let K = 1, W = 0, H = 0, dpr = 1, byC = PAL.map(() => []), target = 0, cur = 0, raf = 0, last = 0, ready = false;
+  // Nuages de couleur dessinés en basse résolution (un quart) : tout y est flou, l’agrandissement par le
+  // navigateur ne se voit pas, et il n’y a plus de grand calque CSS flouté à recalculer à chaque image.
+  // Le voile (sous le titre) remplace l’ancien .sequence-stage::before ; les nuages (au-dessus) viennent de la toile.
+  const ECH = .25;
+  const toile = (cls, ref) => { const c = document.createElement('canvas'); c.className = 'powder-halo ' + cls; c.setAttribute('aria-hidden', 'true'); stage.insertBefore(c, ref); return c; };
+  const cvVoile = toile('halo-bas', stage.firstChild), cvNuages = toile('halo-haut', cv);
+  const vx = cvVoile.getContext('2d'), nx = cvNuages.getContext('2d');
+  const sat = c => {                                                   // saturate(1.25) de l’ancien filtre CSS
+    const [r, g, b] = c, s = 1.25, k = v => Math.round(clamp(v, 0, 255));
+    return [k((.213 + .787 * s) * r + (.715 - .715 * s) * g + (.072 - .072 * s) * b),
+            k((.213 - .213 * s) * r + (.715 + .285 * s) * g + (.072 - .072 * s) * b),
+            k((.213 - .213 * s) * r + (.715 - .715 * s) * g + (.072 + .928 * s) * b)];
+  };
+  const VOILE = [[.5, .5, [180, 90, 235], .32, .38], [.53, .58, [44, 207, 151], .42, .27], [.44, .56, [57, 112, 255], .48, .29], [.56, .42, [255, 188, 47], .5, .26], [.48, .48, [255, 73, 132], .52, .27]];
+  let K = 1, W = 0, H = 0, dpr = 1, cy = 0, portrait = false, byC = PAL.map(() => []), voile = null;
+  let target = 0, cur = 0, raf = 0, last = 0, ready = false, derniere = -1, copie = '', rallonge = 0;
+
+  // Le voile : les cinq dégradés de l’ancien ::before (boîte de 160 % centrée sur la scène), précalculés une fois.
+  function construireVoile() {
+    const bw = W * 1.6, bh = H * 1.6, c = document.createElement('canvas');
+    c.width = Math.max(2, Math.ceil(bw * ECH)); c.height = Math.max(2, Math.ceil(bh * ECH));
+    const g = c.getContext('2d');
+    g.setTransform(c.width / bw, 0, 0, c.height / bh, 0, 0);
+    for (const [px, py, col, a, fin] of VOILE) {                       // du dernier dégradé CSS au premier
+      const ex = px * bw, ey = py * bh, rx = Math.max(px, 1 - px) * bw * Math.SQRT2, ry = Math.max(py, 1 - py) * bh * Math.SQRT2;
+      const s = sat(col), gr = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+      gr.addColorStop(0, `rgba(${s},${a})`); gr.addColorStop(fin, `rgba(${s},0)`); gr.addColorStop(1, `rgba(${s},0)`);
+      g.save(); g.translate(ex, ey); g.scale(rx, ry); g.fillStyle = gr; g.fillRect(-1, -1, 2, 2); g.restore();
+    }
+    voile = { c, w: bw, h: bh };
+  }
 
   function build() {
     byC = PAL.map(() => []);
@@ -1915,45 +1983,70 @@ svg.leaflet-zoom-animated{will-change:transform}
     const d = mc.getImageData(0, 0, W, H).data, pts = [];
     for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) if (d[(y * W + x) * 4 + 3] > 110) pts.push(x, y);
     const MAX = W < 700 ? 1500 : 3200, total = pts.length / 2, step = Math.max(1, total / MAX);
-    const add = (x, y, j, ang, spd, sz, dl) => byC[Math.floor(rnd(j + 5) * PAL.length)].push({ x, y, a: ang, s: spd, z: sz, dl, dr: (rnd(j + 13) - .5) * 70 });
+    // Le cosinus et le sinus de chaque grain sont calculés ici une fois, pas à chaque image.
+    const add = (x, y, j, ang, spd, sz, dl) => byC[Math.floor(rnd(j + 5) * PAL.length)].push({ x, y, ca: Math.cos(ang), sa: Math.sin(ang), s: spd, z: sz, dl, dr: (rnd(j + 13) - .5) * 70 });
     for (let i = 0; i < total; i += step) {
       const j = Math.floor(i), k = j * 2, x = pts[k], y = pts[k + 1];
-      add(x, y, j, Math.atan2(y - H / 2, x - W / 2) + (rnd(j + 7) - .5) * 1.1, .3 + rnd(j + 7) * 1.2, .7 + rnd(j + 21) * 2, rnd(j + 1) * .2);
+      add(x, y, j, Math.atan2(y - cy, x - W / 2) + (rnd(j + 7) - .5) * 1.1, .3 + rnd(j + 7) * 1.2, .7 + rnd(j + 21) * 2, rnd(j + 1) * .2);
     }
-    for (let j = 0; j < 700; j++) add(W / 2, H * .49, 9000 + j, rnd(j + 31) * 6.2832, .2 + rnd(j + 41) * 1, .8 + rnd(j + 51) * 2.8, rnd(j + 61) * .08);
+    for (let j = 0; j < 700; j++) add(W / 2, cy - H * .01, 9000 + j, rnd(j + 31) * 6.2832, .2 + rnd(j + 41) * 1, .8 + rnd(j + 51) * 2.8, rnd(j + 61) * .08);
+    construireVoile();
   }
 
-  function resize() {
+  // Filet de sécurité : si un navigateur mobile annonce une hauteur d’écran plus petite que la zone visible,
+  // la scène est allongée d’autant (jamais raccourcie), pour que l’explosion couvre tout l’écran.
+  function rallonger() {
+    if (!seq.classList.contains('is-enhanced')) return;
+    const manque = Math.floor(innerHeight - (parseFloat(getComputedStyle(stage).top) || 0) - stage.offsetHeight);
+    if (manque > 2 && manque < 600) { rallonge += manque; seq.style.setProperty('--rallonge', rallonge + 'px'); }
+  }
+
+  function resize(force) {
     if (!stage || !ctx || home.hidden) return;
+    rallonger();
     const r = stage.getBoundingClientRect();
     if (r.width < 2) return;
-    dpr = Math.min(devicePixelRatio || 1, 2); K = Math.min(1.8, Math.max(1, innerWidth / 1440));
-    W = Math.round(r.width); H = Math.round(r.height);
+    // Résolution des grains : au plus 1,5 sur téléphone, 2 sur ordinateur, et un budget d’environ 2,6 millions de
+    // pixels pour la toile plein écran (au-delà, la différence ne se voit pas mais chaque image coûte plus cher).
+    const nW = Math.round(r.width), nH = Math.round(r.height);
+    const nd = Math.max(1, Math.min(devicePixelRatio || 1, grossier ? 1.5 : 2, Math.sqrt(2.6e6 / Math.max(1, nW * nH))));
+    // Les barres de Safari qui se replient déclenchent « resize » sans changer la scène : rien à refaire.
+    if (force !== true && ready && nW === W && nH === H && nd === dpr) { readScroll(true); render(); return; }
+    dpr = nd; K = Math.min(1.8, Math.max(1, innerWidth / 1440));
+    W = nW; H = nH; portrait = H > W * 1.05;
+    cy = (H - (parseFloat(getComputedStyle(stage).paddingBottom) || 0)) / 2;   // centre de la zone du titre
     cv.width = W * dpr; cv.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    build(); ready = true; readScroll(true); render();
+    for (const [c, x] of [[cvVoile, vx], [cvNuages, nx]]) { c.width = Math.max(2, Math.ceil(W * ECH)); c.height = Math.max(2, Math.ceil(H * ECH)); x.setTransform(c.width / W, 0, 0, c.height / H, 0, 0); }
+    build(); ready = true; derniere = -1; readScroll(true); render();
   }
 
-  function draw(p, z) {
-    ctx.clearRect(0, 0, W, H);
-    if (p < .1) return;
-    const cx = W / 2, cy = H / 2, R = Math.max(W, H);
-    const fo = 1 - smooth(clamp((p - .82) / .18));
-    const cp = clamp((p - .14) / .8), ce = outExpo(cp);
-    for (let i = 0; i < 9; i++) {
-      const a = i * 2.39996, r = ce * R * (.1 + .42 * rnd(i + 1)), sz = R * (.28 + .3 * rnd(i + 9)) * (.45 + ce * .8);
-      ctx.globalAlpha = .62 * smooth(clamp(cp * 3)) * fo;
-      ctx.drawImage(sprites[i % 7], cx + Math.cos(a) * r * 1.1 - sz / 2, cy + Math.sin(a) * r * .8 - sz / 2, sz, sz);
+  function draw(p, z, voileA, voileS, fo) {
+    ctx.clearRect(0, 0, W, H); vx.clearRect(0, 0, W, H); nx.clearRect(0, 0, W, H);
+    const cx = W / 2, R = Math.max(W, H);
+    if (voile && voileA > .002) {
+      const dw = voile.w * voileS, dh = voile.h * voileS;
+      vx.globalAlpha = voileA; vx.drawImage(voile.c, cx - dw / 2, cy - dh / 2, dw, dh); vx.globalAlpha = 1;
     }
+    if (p < .1) return;
+    // Sur un écran en hauteur (téléphone), l’explosion s’étire en hauteur pour couvrir tout l’écran.
+    const ex = portrait ? .85 : 1.1, ey = portrait ? 1.05 : .8, gy = portrait ? 1.05 : .8;
+    const cp = clamp((p - .14) / .8), ce = outExpo(cp);
+    nx.globalAlpha = .62 * smooth(clamp(cp * 3)) * fo;
+    if (nx.globalAlpha > .002) for (let i = 0; i < 9; i++) {
+      const a = i * 2.39996, r = ce * R * (.1 + .42 * rnd(i + 1)), sz = R * (.28 + .3 * rnd(i + 9)) * (.45 + ce * .8);
+      nx.drawImage(sprites[i % 7], cx + Math.cos(a) * r * ex - sz / 2, cy + Math.sin(a) * r * ey - sz / 2, sz, sz);
+    }
+    nx.globalAlpha = 1;
     const gs = clamp((p - .16) / .8), appear = smooth(clamp((p - .14) / .08));
     ctx.globalAlpha = .9 * appear * fo;
-    for (let c = 0; c < PAL.length; c++) {
-      ctx.fillStyle = `rgb(${PAL[c]})`; ctx.beginPath();
+    if (ctx.globalAlpha > .002) for (let c = 0; c < PAL.length; c++) {
+      ctx.fillStyle = PALS[c]; ctx.beginPath();
       for (const g of byC[c]) {
-        const t = clamp((gs - g.dl) / (1 - g.dl)); 
+        const t = clamp((gs - g.dl) / (1 - g.dl));
         const e = outExpo(t), dist = e * R * .62 * g.s;
-        const x = cx + (g.x - cx) * z + Math.cos(g.a) * dist;
-        const y = cy + (g.y - cy) * z + Math.sin(g.a) * dist * .8 + t * t * g.dr;
+        const x = cx + (g.x - cx) * z + g.ca * dist;
+        const y = cy + (g.y - cy) * z + g.sa * dist * gy + t * t * g.dr;
         if (x < -8 || x > W + 8 || y < -8 || y > H + 8) continue;
         const r = g.z * (1 + e * .6) * .55 * K; ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, 6.2832);
       }
@@ -1964,28 +2057,39 @@ svg.leaflet-zoom-animated{will-change:transform}
 
   function render() {
     if (!ready || rm) return;
-    const p = cur, z = Math.exp(Math.log(8) * smooth(clamp(p / .8)));
+    const p = cur;
+    if (p === derniere) return;                                          // rien n’a bougé depuis la dernière image
+    derniere = p;
+    const z = Math.exp(Math.log(8) * smooth(clamp(p / .8)));
+    const op = 1 - smooth(clamp((p - .18) / .2));
     title.style.transform = `scale(${z.toFixed(3)})`;
-    title.style.opacity = (1 - smooth(clamp((p - .18) / .2))).toFixed(3);
+    title.style.opacity = op.toFixed(3);
+    title.style.visibility = op < .002 ? 'hidden' : '';                  // titre agrandi mais invisible : plus composé
     const fo = 1 - smooth(clamp((p - .82) / .18));
-    stage.style.setProperty('--burst-alpha', (clamp((p - .1) * 1.45) * fo).toFixed(3));
-    stage.style.setProperty('--burst-scale', (.7 + p * 1.7).toFixed(3));
-    stage.style.setProperty('--copy-opacity', clamp(1 - p * 3.8).toFixed(3));
-    draw(p, z);
+    const cp = clamp(1 - p * 3.8).toFixed(3);
+    if (cp !== copie) { copie = cp; stage.style.setProperty('--copy-opacity', cp); }
+    draw(p, z, clamp((p - .1) * 1.45) * fo, .7 + p * 1.7, fo);
   }
 
+  const barre = document.querySelector('.progres');
   function readScroll(snap) {
     const max = root.scrollHeight - innerHeight;
-    root.style.setProperty('--scroll-progress', (max > 0 ? scrollY / max * 100 : 0) + '%');
+    // Barre de progression : une transformation sur un seul élément (plus de variable CSS sur toute la page).
+    if (barre) barre.style.transform = `scaleX(${(max > 0 ? clamp(scrollY / max) : 0).toFixed(4)})`;
     header.classList.toggle('is-scrolled', scrollY > 12);
-    if (!seq.classList.contains('is-enhanced') || home.hidden) return;
+    if (!seq.classList.contains('is-enhanced') || home.hidden) { root.classList.remove('en-sequence'); return; }
     const hh = header.offsetHeight, travel = Math.max(1, seq.offsetHeight - stage.offsetHeight);
-    target = clamp((hh - seq.getBoundingClientRect().top) / travel);
+    target = finAcceleree(clamp((hh - seq.getBoundingClientRect().top) / travel));
     if (snap) cur = target;
+    // Pendant l’explosion, l’en-tête et le bandeau de cookies n’ont que le fond uni derrière eux : leur flou
+    // d’arrière-plan, recalculé à chaque image, est coupé sans différence visible.
+    root.classList.toggle('en-sequence', target < 1);
   }
   // Inertia: the animation eases toward the scroll position instead of jumping with each wheel notch.
+  // La position est relue à chaque image : l’animation suit le défilement (et l’élan du doigt) au plus près.
   function frame(t) {
     raf = 0;
+    readScroll();
     const dt = Math.min(.05, (t - last) / 1000 || .016); last = t;
     cur += (target - cur) * (1 - Math.exp(-dt * 6.5));
     if (Math.abs(target - cur) < .0004) cur = target;
@@ -2001,7 +2105,8 @@ svg.leaflet-zoom-animated{will-change:transform}
   let rt = 0;
   addEventListener('scroll', kick, { passive: true });
   addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(resize, 150); }, { passive: true });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(resize);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => resize(true));
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => resize(true));
 
   // Reveals (opacity + translate only, no blur: cheaper and cleaner).
   if (!rm && 'IntersectionObserver' in window) {
