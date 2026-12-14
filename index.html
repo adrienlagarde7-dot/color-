@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Color Run Millau</title>
 <meta name="theme-color" content="#fbfbfd"><meta property="og:title" content="Color Run Millau"><meta property="og:description" content="Une course festive et solidaire où la ville se pare de couleurs."><meta name="description" content="Une course festive et solidaire à Millau, organisée par l’association Aesthetic.">
 <style id="echelle-ecran">
@@ -1134,6 +1134,20 @@ body::before{display:none}
 @media (max-width:400px){.vague-row{gap:calc(8 * var(--u))}.vague-row select{padding:0 calc(12 * var(--u))}.vague-info{padding:calc(6 * var(--u)) calc(10 * var(--u));font-size:calc(12 * var(--u))}}
 @media (max-width:339px){.vague-row{grid-template-columns:1fr}.vague-info{min-height:0;white-space:normal}}
 @media (prefers-reduced-motion:reduce){.vague-info span{transition:none}}
+</style>
+<style id="paysage">
+/* iPhone en paysage : tout l'écran est utilisé ; les contenus s'écartent de l'encoche (zones sûres d'iOS). */
+:root{--sg:env(safe-area-inset-left,0px);--sd:env(safe-area-inset-right,0px)}
+.w:not(.reg),.gal{padding-left:max(clamp(calc(22 * var(--u)),5vw,calc(56 * var(--u))),calc(var(--sg) + 12px));padding-right:max(clamp(calc(22 * var(--u)),5vw,calc(56 * var(--u))),calc(var(--sd) + 12px))}
+@media(max-width:1240px){.w.reg{padding-left:max(clamp(calc(22 * var(--u)),5vw,calc(56 * var(--u))),calc(var(--sg) + 12px));padding-right:max(clamp(calc(22 * var(--u)),5vw,calc(56 * var(--u))),calc(var(--sd) + 12px))}}   /* au-delà, .reg n'a pas de marge latérale (centré) */
+.sequence-meta{left:max(clamp(calc(24 * var(--u)),5.5vw,calc(84 * var(--u))),calc(var(--sg) + 12px));right:max(clamp(calc(24 * var(--u)),5.5vw,calc(84 * var(--u))),calc(var(--sd) + 12px))}
+.sequence-index{right:max(clamp(calc(24 * var(--u)),5.5vw,calc(84 * var(--u))),calc(var(--sd) + 12px))}
+.skip{left:max(calc(16 * var(--u)),calc(var(--sg) + 8px))}
+.cc{padding-left:max(calc(16 * var(--u)),calc(var(--sg) + 8px));padding-right:max(calc(16 * var(--u)),calc(var(--sd) + 8px))}
+@media(max-width:860px){.cc{padding-left:max(calc(10 * var(--u)),calc(var(--sg) + 8px));padding-right:max(calc(10 * var(--u)),calc(var(--sd) + 8px))}}
+/* « html » : le menu est redéfini plus loin dans la page (navigation-visibility-fix) */
+html .menu-panel{left:max(12px,calc(var(--sg) + 8px));right:max(12px,calc(var(--sd) + 8px))}
+@media (min-width:560px){html .menu-panel{left:auto;right:max(clamp(22px,5vw,56px),calc(var(--sd) + 12px))}}
 </style>
 </head>
 <body>
